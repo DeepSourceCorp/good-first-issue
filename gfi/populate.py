@@ -10,6 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from operator import itemgetter
 from os import getenv, path
+from urllib.parse import urlsplit
 from typing import TypedDict, Dict, Union, Sequence, Optional
 
 import toml
@@ -24,7 +25,6 @@ MAX_CONCURRENCY = 5  # max number of requests to make to GitHub in parallel
 REPO_DATA_FILE = "data/repositories.toml"
 REPO_GENERATED_DATA_FILE = "data/generated.json"
 TAGS_GENERATED_DATA_FILE = "data/tags.json"
-GH_URL_PATTERN = re.compile(r"[http://|https://]?github.com/(?P<owner>[\w\.-]+)/(?P<name>[\w\.-]+)/?")
 LABELS_DATA_FILE = "data/labels.json"
 ISSUE_STATE = "open"
 ISSUE_SORT = "created"
@@ -113,11 +113,23 @@ class GitHubRateLimiter:
 
 
 def parse_github_url(url: str) -> dict:
-    """Take the GitHub repo URL and return a tuple with owner login and repo name."""
-    match = GH_URL_PATTERN.search(url)
-    if match:
-        return match.groupdict()
-    return {}
+    """Take the GitHub repo URL and return a dict with owner login and repo name."""
+    if not url or not isinstance(url, str):
+        return {}
+    if "://" not in url:
+        url = "https://" + url
+    parsed = urlsplit(url)
+    if parsed.scheme not in ("http", "https"):
+        return {}
+    if parsed.hostname not in ("github.com", "www.github.com"):
+        return {}
+    parts = [p for p in parsed.path.split("/") if p]
+    if len(parts) < 2:
+        return {}
+    owner, name = parts[0], parts[1]
+    if not re.match(r"^[\w\.-]+$", owner) or not re.match(r"^[\w\.-]+$", name):
+        return {}
+    return {"owner": owner, "name": name[:-4] if name.endswith(".git") else name}
 
 
 class RepositoryIdentifier(TypedDict):
