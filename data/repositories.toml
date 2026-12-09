@@ -381,6 +381,7 @@ repositories = [
   'github.com/lagom/lagom',
   'github.com/lando/lando',
   'github.com/LangTrans/LangTrans',
+  'github.com/langgenius/dify',
   'github.com/lark-parser/lark',
   'github.com/launchbadge/sqlx',
   'github.com/laurent22/joplin',
