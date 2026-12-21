@@ -24,7 +24,7 @@ MAX_CONCURRENCY = 5  # max number of requests to make to GitHub in parallel
 REPO_DATA_FILE = "data/repositories.toml"
 REPO_GENERATED_DATA_FILE = "data/generated.json"
 TAGS_GENERATED_DATA_FILE = "data/tags.json"
-GH_URL_PATTERN = re.compile(r"[http://|https://]?github.com/(?P<owner>[\w\.-]+)/(?P<name>[\w\.-]+)/?")
+GH_URL_PATTERN = re.compile(r"^(?:https?://)?github\.com/(?P<owner>[\w.-]+)/(?P<name>[\w.-]+)/?$")
 LABELS_DATA_FILE = "data/labels.json"
 ISSUE_STATE = "open"
 ISSUE_SORT = "created"
@@ -113,8 +113,8 @@ class GitHubRateLimiter:
 
 
 def parse_github_url(url: str) -> dict:
-    """Take the GitHub repo URL and return a tuple with owner login and repo name."""
-    match = GH_URL_PATTERN.search(url)
+    """Take the GitHub repo URL and return a dict with owner login and repo name."""
+    match = GH_URL_PATTERN.fullmatch(url.strip())
     if match:
         return match.groupdict()
     return {}
