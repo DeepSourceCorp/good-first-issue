@@ -655,6 +655,7 @@ repositories = [
   'github.com/serverless/serverless',
   'github.com/SFTtech/openage',
   'github.com/shahednasser/awesome-resources',
+  'github.com/ShashankS1011/advanced-hybrid-rag',
   'github.com/SheetJS/sheetjs',
   'github.com/shentao/vue-multiselect',
   'github.com/shogun-toolbox/shogun',
