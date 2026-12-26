@@ -27,10 +27,12 @@ Good First Issue has two main components:
 
 ## Setting Up Locally
 
-1. **Clone the repository**
+1. 1. **Fork and clone the repository**
+
+   Click **Fork** on GitHub, then clone your fork:
 
    ```bash
-   git clone https://github.com/DeepSourceCorp/good-first-issue.git
+   git clone https://github.com/akhandpratapyadav320-dotcom/good-first-issue.git
    cd good-first-issue
    ```
 
