@@ -5,6 +5,7 @@ import random
 import re
 import threading
 import time
+from urllib.parse import urlsplit
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -24,7 +25,8 @@ MAX_CONCURRENCY = 5  # max number of requests to make to GitHub in parallel
 REPO_DATA_FILE = "data/repositories.toml"
 REPO_GENERATED_DATA_FILE = "data/generated.json"
 TAGS_GENERATED_DATA_FILE = "data/tags.json"
-GH_URL_PATTERN = re.compile(r"[http://|https://]?github.com/(?P<owner>[\w\.-]+)/(?P<name>[\w\.-]+)/?")
+GH_OWNER_PATTERN = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$")
+GH_REPO_NAME_PATTERN = re.compile(r"[A-Za-z0-9_.-]+$")
 LABELS_DATA_FILE = "data/labels.json"
 ISSUE_STATE = "open"
 ISSUE_SORT = "created"
@@ -113,11 +115,40 @@ class GitHubRateLimiter:
 
 
 def parse_github_url(url: str) -> dict:
-    """Take the GitHub repo URL and return a tuple with owner login and repo name."""
-    match = GH_URL_PATTERN.search(url)
-    if match:
-        return match.groupdict()
-    return {}
+    """Parse a GitHub repository reference into its owner and repository name."""
+    value = url.strip()
+    if not value:
+        return {}
+
+    # Entries in repositories.toml commonly omit the URL scheme.
+    if "://" not in value:
+        value = f"https://{value}"
+
+    try:
+        parsed = urlsplit(value)
+    except ValueError:
+        return {}
+
+    if parsed.scheme.lower() not in {"http", "https"}:
+        return {}
+    if (parsed.hostname or "").lower() not in {"github.com", "www.github.com"}:
+        return {}
+    if parsed.username is not None or parsed.password is not None or parsed.port is not None:
+        return {}
+    if parsed.query or parsed.fragment:
+        return {}
+
+    segments = parsed.path.strip("/").split("/")
+    if len(segments) != 2:
+        return {}
+
+    owner, name = segments
+    if name.endswith(".git"):
+        name = name[:-4]
+    if not GH_OWNER_PATTERN.fullmatch(owner) or not GH_REPO_NAME_PATTERN.fullmatch(name):
+        return {}
+
+    return {"owner": owner, "name": name}
 
 
 class RepositoryIdentifier(TypedDict):
