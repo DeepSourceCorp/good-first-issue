@@ -7,6 +7,7 @@ repositories = [
   'github.com/adenhq/hive',
   'github.com/agenta-ai/agenta',
   'github.com/agershun/alasql',
+  'github.com/Akash-C17/projecthub',
   'github.com/akiran/react-slick',
   'github.com/alexellis/arkade',
   'github.com/alexfertel/rust-algorithms',
