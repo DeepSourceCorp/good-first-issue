@@ -552,6 +552,7 @@ repositories = [
   'github.com/pmd/pmd',
   'github.com/pnpm/pnpm',
   'github.com/PointCloudLibrary/pcl',
+  'github.com/PolishLithuanianCommonwealth/agentlint',
   'github.com/portainer/portainer',
   'github.com/PostHog/posthog',
   'github.com/predibase/lorax',
